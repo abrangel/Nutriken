@@ -1,10 +1,10 @@
-﻿import re
+import re
 
 with open('scripts/build_overlays.py', 'r', encoding='utf-8') as f:
     text = f.read()
 
 lines = text.split('\n')
-pattern = re.compile(r'\b\d+(?:[-–—\s]|â€“|â€”|\xc3\xa2\xe2\x82\xac\xe2\x80\x9c|\?"|\?"){1,3}\[DOSIS_CLINICA_REMOVIDA\]')
+pattern = re.compile(r'\b\d+(?:[-–—\s]|–|—|\xc3\xa2\xe2\x82\xac\xe2\x80\x9c|\?"|\?"){1,3}\[DOSIS_CLINICA_REMOVIDA\]')
 pattern2 = re.compile(r'\b\d+\.?\d*\s*[-–—]\s*\[DOSIS_CLINICA_REMOVIDA\]')
 
 for i, line in enumerate(lines):
