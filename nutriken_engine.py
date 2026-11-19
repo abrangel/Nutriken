@@ -34,7 +34,7 @@ async def supabase_get_herb(slug):
     """Consulta Supabase msk_herbs por slug via REST API. Devuelve None si no existe."""
     if not SUPABASE_URL or not SUPABASE_KEY: return None
     try:
-        async with httpx.AsyncClient(timeout=8.0) as client:
+        async with httpx.AsyncClient(trust_env=False, timeout=8.0) as client:
             r = await client.get(
                 f"{SUPABASE_REST}/msk_herbs",
                 params={"slug": f"eq.{slug}", "select": "*", "limit": "1"},
@@ -2842,7 +2842,7 @@ async def _keepwarm_loop():
         cond = _KEEPWARM_CONDITIONS[i % len(_KEEPWARM_CONDITIONS)]
         i += 1
         try:
-            async with httpx.AsyncClient(headers={"User-Agent": "NutriKen/2.0 (keepwarm)"}) as client:
+            async with httpx.AsyncClient(trust_env=False, headers={"User-Agent": "NutriKen/2.0 (keepwarm)"}) as client:
                 await _build_plan(cond, [], "es", client)  # calienta KEGG+MSK+dosis+pharmgkb
             log_query(f"[auto {datetime.datetime.now().strftime('%H:%M')}] {cond}", "auto")
             logger.info(f"ðŸ”¥ keep-warm: {cond}")
@@ -3255,14 +3255,14 @@ def _t2(lang, es, en):
 
 @app.get("/api/plan")
 async def api_plan(q: str, lang: str = "es"):
-    async with httpx.AsyncClient(headers={"User-Agent": "NutriKen/2.0"}) as client:
+    async with httpx.AsyncClient(trust_env=False, headers={"User-Agent": "NutriKen/2.0"}) as client:
         plan = await _build_plan(q, [], lang, client)
     return plan
 
 @app.get("/api/plan/export")
 async def api_plan_export(q: str, lang: str = "es"):
     from plan_template import render_plan_html
-    async with httpx.AsyncClient(headers={"User-Agent": "NutriKen/2.0"}) as client:
+    async with httpx.AsyncClient(trust_env=False, headers={"User-Agent": "NutriKen/2.0"}) as client:
         plan = await _build_plan(q, [], lang, client)
     html_str = render_plan_html(plan, lang)
     from fastapi.responses import HTMLResponse
@@ -3274,7 +3274,7 @@ async def api_plan_export(q: str, lang: str = "es"):
 async def clinical_analysis(req: ClinicalQuery):
     log_query(req.query, "clinical")
 
-    async with httpx.AsyncClient(headers={"User-Agent":"NutriKen/2.0 (educational)"}) as client:
+    async with httpx.AsyncClient(trust_env=False, headers={"User-Agent":"NutriKen/2.0 (educational)"}) as client:
         # 1. Translate to English
         query_en = await translate_to_en(req.query, client)
         logger.info(f"Query: '{req.query}' â†’ EN: '{query_en}'")
@@ -3352,7 +3352,7 @@ async def clinical_analysis(req: ClinicalQuery):
 async def gene_analysis(req: GeneQuery):
     genes = [g.upper().strip() for g in req.genes[:6]]
     log_query(",".join(genes), "gene")
-    async with httpx.AsyncClient(headers={"User-Agent":"NutriKen/2.0"}) as client:
+    async with httpx.AsyncClient(trust_env=False, headers={"User-Agent":"NutriKen/2.0"}) as client:
         genes_info = await asyncio.gather(*[fetch_ncbi_gene(g, client) for g in genes])
         related = []
         for key, data in CLINICAL_MAP.items():
@@ -3377,7 +3377,7 @@ async def nutrient_analysis(req: NutrientQuery):
     nut = req.nutrient.lower().strip()
     log_query(req.nutrient, "nutrient")
     slug = MSK_SLUGS.get(nut, nut.replace(" ","-"))
-    async with httpx.AsyncClient(headers={"User-Agent":"NutriKen/2.0"}) as client:
+    async with httpx.AsyncClient(trust_env=False, headers={"User-Agent":"NutriKen/2.0"}) as client:
         # Try direct slug, if fail try translated
         herb = await fetch_msk_herb(slug, client, req.lang or "es")
         if "error" in herb:
@@ -3689,7 +3689,7 @@ async def herbs_index():
         return _HERBS_INDEX_CACHE["data"]
 
     try:
-        async with httpx.AsyncClient(timeout=20.0) as client:
+        async with httpx.AsyncClient(trust_env=False, timeout=20.0) as client:
             r = await client.get(
                 f"{SUPABASE_REST}/msk_herbs",
                 params={"select": "slug,name,scientific_name", "order": "name.asc", "limit": "500"},
