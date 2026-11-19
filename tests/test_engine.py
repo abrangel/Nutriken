@@ -236,11 +236,7 @@ class TestAnalyzeInteractions:
         assert a["drug"] == "warfarin"
         assert a["herb"] == "Ginkgo biloba"
         assert a["severity_tone"] == "crit"
-        # NOTA: el motor devuelve la etiqueta con mojibake ("CrÃ­tica") porque
-        # el archivo fuente tiene el español mal codificado. El tono (campo
-        # máquina) sí es correcto; la etiqueta se arregla con la reparación
-        # de codificación pendiente.
-        assert a["severity_label"].startswith("Cr")
+        assert a["severity_label"] == "Crítica"
         assert "coagulaci" in a["mechanism"]
         assert a["recommendation"].startswith("Evitar el uso concomitante")
 
@@ -250,8 +246,7 @@ class TestAnalyzeInteractions:
         res = eng.analyze_interactions([h], ["warfarin"])
         a = res["drug_alerts"][0]
         assert a["severity_tone"] == "warn"
-        # NOTA: etiqueta con mojibake en el motor ("PrecauciÃ³n"); ver test_critica_sangrado.
-        assert a["severity_label"].startswith("Precauci")
+        assert a["severity_label"] == "Precaución"
         assert a["recommendation"].startswith("Vigilar de cerca")
 
     def test_monitorear_por_defecto(self):
@@ -320,11 +315,9 @@ class TestAnalyzeInteractions:
         f = res["food_alerts"][0]
         assert f["food"] == "Dairy"
         assert f["severity_tone"] == "info"
-        # NOTA: hoy cae en la recomendación genérica porque la rama de
-        # "absorción" no se alcanza: el texto del diccionario está con
-        # mojibake ("absorciÃ³n"). Al reparar la codificación, la
-        # recomendación correcta será separar la ingesta 2 horas.
-        assert f["recommendation"].startswith("Informar al paciente")
+        # La rama de "absorción" ahora sí se alcanza (antes el mojibake
+        # "absorciÃ³n" la hacía inalcanzable): separar 2 horas.
+        assert "2 horas" in f["recommendation"]
 
     def test_comida_no_se_duplica(self):
         h1 = _herb(name="A", summary="grapefruit extract")
