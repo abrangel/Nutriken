@@ -3046,6 +3046,26 @@ async def botanical_lookup(q: str = ""):
         return {"found": False, "query": q}
     return {"found": True, "botanical": hit}
 
+def public_dosing_view(item: dict) -> dict:
+    """Vista publica: una dosis draft (sin verificar) NUNCA se muestra.
+
+    El valor original vive en dose_review.original para revision humana;
+    solo review_status == 'reviewed' (fuente con cita + aprobacion)
+    expone cifras al usuario.
+    """
+    if not item:
+        return item
+    view = {k: v for k, v in item.items() if k != "dose_review"}
+    if item.get("review_status") == "reviewed":
+        view["dose_status"] = "reviewed"
+    else:
+        view["standard_dose"] = None
+        view["therapeutic_dose"] = None
+        view["upper_limit"] = None
+        view["dose_status"] = "en_revision_sin_verificar"
+    return view
+
+
 def find_dosing(name: str) -> dict:
     """Búsqueda O(1) por nombre/slug/alias (ES/EN), con fallback laxo."""
     if not name:
@@ -3053,12 +3073,12 @@ def find_dosing(name: str) -> dict:
     key = _norm_dose_key(name)
     hit = _DOSING_INDEX.get(key)
     if hit:
-        return hit
+        return public_dosing_view(hit)
     # fallback por PREFIJO (evita falsos positivos de substring, p.ej. 'ala' en 'betaalanine')
     if len(key) >= 4:
         for k, it in _DOSING_INDEX.items():
             if k and (k.startswith(key) or key.startswith(k)):
-                return it
+                return public_dosing_view(it)
     return None
 
 @app.get("/api/dosing")
