@@ -18,16 +18,20 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
+        # Solo requirements-dev.txt (= requirements.txt fijado + pytest fijado).
+        # No instalar paquetes sueltos sin fijar: pisarían producción.
         run: |
           pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install pytest fastapi httpx
+          pip install -r requirements-dev.txt
 
       - name: Data integrity guard (markers)
         # Fase 0: expected to fail while [DOSIS_CLINICA_REMOVIDA] markers remain.
         # Remove continue-on-error when Fase 2 closes (target: 2027-02-28).
         continue-on-error: true
         run: python scripts/check_data_integrity.py
+
+      - name: Provenance inventory check
+        run: python scripts/provenance_inventory.py --check
 
       - name: Run tests
         run: pytest -q

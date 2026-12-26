@@ -1,0 +1,6 @@
+# Dependencias de desarrollo/CI: producción fijada + pytest fijado.
+# CI instala SOLO este archivo (auditoría Claude 26 dic 2026, punto 4):
+# nada de `pip install pytest fastapi httpx` sin fijar, que pisaba las
+# versiones de producción y hacía que el CI verde no las probara.
+-r requirements.txt
+pytest==8.3.4
