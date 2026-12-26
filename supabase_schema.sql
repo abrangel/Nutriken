@@ -25,8 +25,8 @@ CREATE TABLE IF NOT EXISTS public.msk_herbs (
 -- Enable RLS (Optional, but recommended)
 ALTER TABLE public.msk_herbs ENABLE ROW LEVEL SECURITY;
 
--- Create policy to allow public inserts (needed for the scraper)
-CREATE POLICY "Allow public inserts" ON public.msk_herbs FOR INSERT WITH CHECK (true);
+-- Fase 3.2: sin insercion publica. El scraper usa service_role desde
+-- variable de entorno local. Ver migrations/001_close_public_inserts.sql
 
 -- Create policy to allow public selects (needed for the app)
 CREATE POLICY "Allow public select" ON public.msk_herbs FOR SELECT USING (true);
