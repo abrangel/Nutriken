@@ -10,8 +10,10 @@ from webdriver_manager.chrome import ChromeDriverManager
 from supabase import create_client, Client
 
 # --- CONFIGURACIÓN ---
-SUPABASE_URL = "https://ewhcinmihogmusmldeds.supabase.co"
-SUPABASE_KEY = "sb_publishable_X7hVXnbUmyJGL0JbO0jpbw_Gw1dznI2"
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "")
+SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+if not SUPABASE_URL or not SUPABASE_KEY:
+    raise SystemExit("Define SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY en el entorno (nunca en el repo).")
 MSK_BASE_URL = "https://www.mskcc.org/cancer-care/integrative-medicine/herbs"
 
 # Inicializar Supabase
