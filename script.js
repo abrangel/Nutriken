@@ -192,6 +192,11 @@ function renderClinical(d) {
   if (d.food_alerts && d.food_alerts.length) {
     html += renderInteractionsBlock((typeof nkT==='function'?nkT('cl.food_ix'):'Interacciones con alimentos'), d.food_alerts, 'food');
   }
+  if (d.not_evaluated && d.not_evaluated.length) {
+    var neNames = d.not_evaluated.map(function(x){ return String(x).replace(/[<>&"]/g,''); }).join(', ');
+    html += '<div style="background:var(--bg1);border:1px solid var(--border);border-radius:var(--r);padding:12px 16px;margin-bottom:20px;font-size:13px;color:var(--text-dim)">' +
+      '<strong>No evaluado:</strong> ' + neNames + '. No se encontró en la base de alias; esto <strong>no</strong> significa que sea seguro. Verificar con un profesional.</div>';
+  }
   rw.innerHTML = html;
 
   if (d.genes && d.genes.length) { show('c-genes'); makeGenePills(d.genes, 'c-genes-body'); }

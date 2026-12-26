@@ -2276,12 +2276,92 @@ async def search_pubmed(query: str, client: httpx.AsyncClient, n: int = 6) -> li
 
 
 # ── DRUG/FOOD INTERACTION ANALYZER ───────────────────────────────────────────
+# Fase 1 (guía de mejora segura): deduplicación por par (hierba, fármaco),
+# alias ES/EN + marcas (local_db/drug_aliases.json), fármacos desconocidos
+# reportados en not_evaluated (nunca como seguros) y términos de severidad
+# en local_db/severity_terms.json con manejo de negaciones.
+_DATA_CACHE = {}
+
+def _load_local_json(name, default):
+    if name not in _DATA_CACHE:
+        try:
+            with open(BASE_DIR / "local_db" / name, encoding="utf-8") as f:
+                _DATA_CACHE[name] = json.load(f)
+        except Exception as e:
+            logger.warning(f"No se pudo cargar local_db/{name}: {e}")
+            _DATA_CACHE[name] = default
+    return _DATA_CACHE[name]
+
+def _normalize_name(text):
+    import unicodedata
+    t = unicodedata.normalize("NFKD", str(text or "").lower().strip())
+    t = "".join(c for c in t if not unicodedata.combining(c))
+    return re.sub(r"\s+", " ", t).strip(" .,")
+
+def _drug_alias_map():
+    data = _load_local_json("drug_aliases.json", {"aliases": {}})
+    mapping = {}
+    for canonical, aliases in (data.get("aliases") or {}).items():
+        mapping[_normalize_name(canonical)] = canonical
+        for alias in aliases or []:
+            mapping[_normalize_name(alias)] = canonical
+    return mapping
+
+def _canonical_drug(name):
+    return _drug_alias_map().get(_normalize_name(name))
+
+def _drug_search_terms(canonical, original):
+    if not canonical:
+        return [_normalize_name(original)]
+    data = _load_local_json("drug_aliases.json", {"aliases": {}})
+    aliases = (data.get("aliases") or {}).get(canonical, [])
+    return [_normalize_name(canonical)] + [_normalize_name(a) for a in aliases]
+
+def _line_matches_drug(line_norm, terms):
+    for term in terms:
+        if term and re.search(r"\b" + re.escape(term).replace(" ", r"\s+") + r"\b", line_norm):
+            return True
+    return False
+
+def _term_present_not_negated(line_norm, term, negations):
+    for m in re.finditer(re.escape(term), line_norm):
+        window = line_norm[max(0, m.start() - 40):m.start()]
+        prev_words = re.findall(r"[a-z]+", window)[-5:]
+        if any(w in negations for w in prev_words):
+            continue
+        return True
+    return False
+
+def _interaction_severity(line):
+    data = _load_local_json("severity_terms.json", {"crit": [], "warn": [], "negations": []})
+    line_norm = _normalize_name(line)
+    negations = set(data.get("negations") or [])
+    if any(_term_present_not_negated(line_norm, t, negations) for t in data.get("crit") or []):
+        return "crit", "Crítica"
+    if any(_term_present_not_negated(line_norm, t, negations) for t in data.get("warn") or []):
+        return "warn", "Precaución"
+    return "info", "Monitorear"
+
 def analyze_interactions(herbs: list, drugs: list) -> dict:
     drug_alerts = []
     food_alerts = []
-    herb_alerts = []
-    seen_drugs = set()
+    seen_alerts = set()   # (hierba, fármaco canónico, línea) — nunca solo fármaco
     seen_foods = set()
+
+    # Normalizar fármacos de entrada: alias/marca/ES -> canónico, sin duplicados.
+    drug_entries = []
+    seen_drug_keys = set()
+    for drug in drugs or []:
+        if not drug or not str(drug).strip():
+            continue
+        canonical = _canonical_drug(drug)
+        key = canonical or _normalize_name(drug)
+        if key in seen_drug_keys:
+            continue
+        seen_drug_keys.add(key)
+        drug_entries.append({"input": drug, "canonical": canonical, "key": key,
+                             "terms": _drug_search_terms(canonical, drug)})
+    evaluated = {e["key"] for e in drug_entries if e["canonical"]}
 
     food_keywords = {
         "grapefruit":   "Inhibe CYP3A4 — aumenta niveles plasmáticos del fármaco",
@@ -2296,61 +2376,56 @@ def analyze_interactions(herbs: list, drugs: list) -> dict:
         "granada":      "Puede inhibir metabolismo hepático",
     }
 
-    for herb in herbs:
+    for herb in herbs or []:
         if not herb or "error" in herb: continue
         hname = herb.get("name","")
-        di_raw = herb.get("drug_interactions_raw","").lower()
-        di_list = herb.get("drug_interactions",[])
-        fi_list = herb.get("food_interactions",[])
+        di_list = herb.get("drug_interactions",[]) or []
+        fi_list = herb.get("food_interactions",[]) or []
 
-        # Drug interactions — con severidad y mecanismo
-        for drug in drugs:
-            dl = drug.lower()
-            if dl in di_raw and dl not in seen_drugs:
-                for line in di_list:
-                    if dl in line.lower():
-                        line_lower = line.lower()
-                        CRIT_TERMS = ["contraindicat","avoid","do not","bleeding","hemorrhag","toxicity","serotonin syndrome","liver damage","hepatotoxic"]
-                        WARN_TERMS = ["caution","increase","inhibit","induce","may interact","reduce levels","interfere","monitor closely"]
-                        if any(w in line_lower for w in CRIT_TERMS):
-                            tone, label = "crit", "Crítica"
-                        elif any(w in line_lower for w in WARN_TERMS):
-                            tone, label = "warn", "Precaución"
-                        else:
-                            tone, label = "info", "Monitorear"
-                        if "cyp3a4" in line_lower:
-                            mech = "Modulación de CYP3A4 — altera el metabolismo hepático del fármaco"
-                        elif "cyp2c9" in line_lower:
-                            mech = "Modulación de CYP2C9 — afecta metabolismo de anticoagulantes/AINEs"
-                        elif "bleeding" in line_lower or "anticoagul" in line_lower or "platelet" in line_lower:
-                            mech = "Efecto aditivo sobre la coagulación — riesgo hemorrágico"
-                        elif "glucose" in line_lower or "hypoglyc" in line_lower or "insulin" in line_lower:
-                            mech = "Efecto aditivo sobre la glucemia — riesgo de hipoglucemia"
-                        elif "blood pressure" in line_lower or "hypotens" in line_lower:
-                            mech = "Efecto aditivo sobre la presión arterial"
-                        elif "absorption" in line_lower:
-                            mech = "Alteración de la absorción intestinal del fármaco"
-                        elif "liver" in line_lower or "hepat" in line_lower:
-                            mech = "Posible toxicidad hepática aditiva"
-                        else:
-                            mech = "Interacción farmacocinética/farmacodinámica documentada por MSK"
-                        if tone == "crit":
-                            rec = f"Evitar el uso concomitante de {hname} con {drug} salvo indicación médica expresa."
-                        elif tone == "warn":
-                            rec = f"Vigilar de cerca: declarar el uso de {hname} y monitorizar respuesta a {drug}."
-                        else:
-                            rec = "Monitorizar parámetros clínicos relevantes durante el uso concomitante."
-                        drug_alerts.append({
-                            "drug": drug, "herb": hname, "alert": line,
-                            "source": herb.get("url",""),
-                            "severity_tone": tone,
-                            "severity_label": label,
-                            "mechanism": mech,
-                            "recommendation": rec,
-                            "severity": ("⚠ " + label.upper()) if tone != "info" else "ℹ MONITOREAR",
-                        })
-                        seen_drugs.add(dl)
-                        break
+        # Drug interactions — todas las líneas del par (hierba, fármaco)
+        for entry in drug_entries:
+            drug = entry["input"]
+            for line in di_list:
+                if not _line_matches_drug(_normalize_name(line), entry["terms"]):
+                    continue
+                alert_key = (_normalize_name(hname), entry["key"], _normalize_name(line))
+                if alert_key in seen_alerts:
+                    continue
+                seen_alerts.add(alert_key)
+                evaluated.add(entry["key"])
+                tone, label = _interaction_severity(line)
+                line_lower = line.lower()
+                if "cyp3a4" in line_lower:
+                    mech = "Modulación de CYP3A4 — altera el metabolismo hepático del fármaco"
+                elif "cyp2c9" in line_lower:
+                    mech = "Modulación de CYP2C9 — afecta metabolismo de anticoagulantes/AINEs"
+                elif "bleeding" in line_lower or "anticoagul" in line_lower or "platelet" in line_lower:
+                    mech = "Efecto aditivo sobre la coagulación — riesgo hemorrágico"
+                elif "glucose" in line_lower or "hypoglyc" in line_lower or "insulin" in line_lower:
+                    mech = "Efecto aditivo sobre la glucemia — riesgo de hipoglucemia"
+                elif "blood pressure" in line_lower or "hypotens" in line_lower:
+                    mech = "Efecto aditivo sobre la presión arterial"
+                elif "absorption" in line_lower:
+                    mech = "Alteración de la absorción intestinal del fármaco"
+                elif "liver" in line_lower or "hepat" in line_lower:
+                    mech = "Posible toxicidad hepática aditiva"
+                else:
+                    mech = "Interacción farmacocinética/farmacodinámica documentada por MSK"
+                if tone == "crit":
+                    rec = f"Evitar el uso concomitante de {hname} con {drug} salvo indicación médica expresa."
+                elif tone == "warn":
+                    rec = f"Vigilar de cerca: declarar el uso de {hname} y monitorizar respuesta a {drug}."
+                else:
+                    rec = "Monitorizar parámetros clínicos relevantes durante el uso concomitante."
+                drug_alerts.append({
+                    "drug": drug, "herb": hname, "alert": line,
+                    "source": herb.get("url",""),
+                    "severity_tone": tone,
+                    "severity_label": label,
+                    "mechanism": mech,
+                    "recommendation": rec,
+                    "severity": ("⚠ " + label.upper()) if tone != "info" else "ℹ MONITOREAR",
+                })
 
         # Food interactions from herb data — con severidad
         all_text = " ".join(di_list + fi_list + [herb.get("clinical_summary","")[:300]])
@@ -2379,7 +2454,11 @@ def analyze_interactions(herbs: list, drugs: list) -> dict:
                 })
                 seen_foods.add(food_kw)
 
-    return {"drug_alerts": drug_alerts, "food_alerts": food_alerts}
+    _rank = {"crit": 0, "warn": 1, "info": 2}
+    drug_alerts.sort(key=lambda a: _rank.get(a["severity_tone"], 2))
+    not_evaluated = [e["input"] for e in drug_entries if e["key"] not in evaluated]
+    return {"drug_alerts": drug_alerts, "food_alerts": food_alerts,
+            "not_evaluated": not_evaluated}
 
 
 # ── FREE SEARCH — cualquier término ──────────────────────────────────────────
@@ -3313,6 +3392,7 @@ async def clinical_analysis(req: ClinicalQuery):
                 "supplements": herbs,
                 "drug_alerts": interactions["drug_alerts"],
                 "food_alerts": interactions["food_alerts"],
+                "not_evaluated": [x for x in interactions.get("not_evaluated", []) if str(x).lower() in {str(u).lower() for u in (req.drugs_used or [])}],
                 "drugs_related": matched_data.get("drugs",[]),
                 "references": refs,
                 "msk_sources": [f"https://www.mskcc.org/cancer-care/integrative-medicine/herbs/{s}" for s in slugs[:6]],
@@ -3336,6 +3416,7 @@ async def clinical_analysis(req: ClinicalQuery):
                 "supplements": herbs,
                 "drug_alerts": interactions["drug_alerts"],
                 "food_alerts": interactions["food_alerts"],
+                "not_evaluated": [x for x in interactions.get("not_evaluated", []) if str(x).lower() in {str(u).lower() for u in (req.drugs_used or [])}],
                 "drugs_related": all_drugs,
                 "references": free["references"],
                 "msk_sources": [f"https://www.mskcc.org/cancer-care/integrative-medicine/herbs/{s}" for s in free["related_slugs"][:6]],

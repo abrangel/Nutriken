@@ -1,0 +1,302 @@
+{
+ "_meta": {
+  "description": "Alias ES/EN y marcas de fármacos de alto riesgo para normalizar nombres antes de comparar interacciones. Solo nomenclatura: no contiene dosis, interacciones ni recomendaciones.",
+  "note": "Sintrom = acenocumarol (no warfarina). Ampliar hacia 100 fármacos con revisión humana (Fase 1, guía de mejora segura).",
+  "review_status": "draft_pending_human_review"
+ },
+ "aliases": {
+  "acenocoumarol": [
+   "acenocumarol",
+   "sintrom"
+  ],
+  "acetaminophen": [
+   "paracetamol",
+   "tylenol"
+  ],
+  "amiodarone": [
+   "amiodarona",
+   "cordarone"
+  ],
+  "amlodipine": [
+   "amlodipino",
+   "norvasc"
+  ],
+  "apixaban": [
+   "apixaban",
+   "eliquis"
+  ],
+  "aspirin": [
+   "aspirina",
+   "acido acetilsalicilico",
+   "acetylsalicylic acid"
+  ],
+  "atenolol": [
+   "atenolol"
+  ],
+  "atorvastatin": [
+   "atorvastatina",
+   "lipitor"
+  ],
+  "carbamazepine": [
+   "carbamazepina",
+   "tegretol"
+  ],
+  "citalopram": [
+   "citalopram",
+   "celexa"
+  ],
+  "clopidogrel": [
+   "clopidogrel",
+   "plavix"
+  ],
+  "clozapine": [
+   "clozapina",
+   "clozaril"
+  ],
+  "cyclosporine": [
+   "ciclosporina",
+   "ciclosporin",
+   "sandimmune",
+   "neoral"
+  ],
+  "dabigatran": [
+   "dabigatran",
+   "pradaxa"
+  ],
+  "diclofenac": [
+   "diclofenaco",
+   "voltaren"
+  ],
+  "digoxin": [
+   "digoxina",
+   "lanoxin"
+  ],
+  "edoxaban": [
+   "edoxaban",
+   "savaysa",
+   "lixiana"
+  ],
+  "empagliflozin": [
+   "empagliflozina",
+   "jardiance"
+  ],
+  "enalapril": [
+   "enalapril"
+  ],
+  "escitalopram": [
+   "escitalopram",
+   "lexapro"
+  ],
+  "fluoxetine": [
+   "fluoxetina",
+   "prozac"
+  ],
+  "furosemide": [
+   "furosemida",
+   "lasix"
+  ],
+  "glibenclamide": [
+   "glibenclamida",
+   "glyburide"
+  ],
+  "gliclazide": [
+   "gliclazida"
+  ],
+  "heparin": [
+   "heparina"
+  ],
+  "ibuprofen": [
+   "ibuprofeno",
+   "advil"
+  ],
+  "imatinib": [
+   "imatinib",
+   "gleevec"
+  ],
+  "insulin": [
+   "insulina"
+  ],
+  "lamotrigine": [
+   "lamotrigina",
+   "lamictal"
+  ],
+  "levetiracetam": [
+   "levetiracetam",
+   "keppra"
+  ],
+  "levothyroxine": [
+   "levotiroxina",
+   "synthroid"
+  ],
+  "lisinopril": [
+   "lisinopril"
+  ],
+  "lithium": [
+   "litio",
+   "lithium carbonate",
+   "carbonato de litio"
+  ],
+  "losartan": [
+   "losartan",
+   "cozaar"
+  ],
+  "metformin": [
+   "metformina",
+   "glucophage"
+  ],
+  "methotrexate": [
+   "metotrexato"
+  ],
+  "metoprolol": [
+   "metoprolol",
+   "lopressor"
+  ],
+  "naproxen": [
+   "naproxeno",
+   "aleve"
+  ],
+  "omeprazole": [
+   "omeprazol",
+   "prilosec"
+  ],
+  "paroxetine": [
+   "paroxetina",
+   "paxil"
+  ],
+  "phenytoin": [
+   "fenitoina",
+   "dilantin"
+  ],
+  "prasugrel": [
+   "prasugrel",
+   "effient"
+  ],
+  "rivaroxaban": [
+   "rivaroxaban",
+   "xarelto"
+  ],
+  "rosuvastatin": [
+   "rosuvastatina",
+   "crestor"
+  ],
+  "sertraline": [
+   "sertralina",
+   "zoloft"
+  ],
+  "simvastatin": [
+   "simvastatina",
+   "zocor"
+  ],
+  "sitagliptin": [
+   "sitagliptina",
+   "januvia"
+  ],
+  "spironolactone": [
+   "espironolactona",
+   "aldactone"
+  ],
+  "tacrolimus": [
+   "tacrolimus",
+   "prograf"
+  ],
+  "tamoxifen": [
+   "tamoxifeno",
+   "nolvadex"
+  ],
+  "theophylline": [
+   "teofilina"
+  ],
+  "ticagrelor": [
+   "ticagrelor",
+   "brilinta"
+  ],
+  "tramadol": [
+   "tramadol",
+   "ultram"
+  ],
+  "valproic acid": [
+   "acido valproico",
+   "valproato",
+   "depakene"
+  ],
+  "venlafaxine": [
+   "venlafaxina",
+   "effexor"
+  ],
+  "warfarin": [
+   "warfarina",
+   "coumadin",
+   "jantoven"
+  ],
+  "orlistat": [
+   "orlistat"
+  ],
+  "semaglutide": [
+   "semaglutida",
+   "ozempic"
+  ],
+  "phentermine": [
+   "fentermina"
+  ],
+  "liraglutide": [
+   "liraglutida"
+  ],
+  "topiramate": [
+   "topiramato"
+  ],
+  "fenofibrate": [
+   "fenofibrato"
+  ],
+  "gemfibrozil": [
+   "gemfibrozilo"
+  ],
+  "niacin": [
+   "niacina"
+  ],
+  "ezetimibe": [
+   "ezetimiba"
+  ],
+  "pravastatin": [
+   "pravastatina"
+  ],
+  "glipizide": [
+   "glipizida"
+  ],
+  "hydrochlorothiazide": [
+   "hidroclorotiazida"
+  ],
+  "celecoxib": [
+   "celecoxib"
+  ],
+  "prednisone": [
+   "prednisona"
+  ],
+  "sulfasalazine": [
+   "sulfasalazina"
+  ],
+  "colchicine": [
+   "colchicina"
+  ],
+  "rifaximin": [
+   "rifaximina"
+  ],
+  "metronidazole": [
+   "metronidazol"
+  ],
+  "ursodeoxycholic acid": [
+   "acido ursodesoxicolico"
+  ],
+  "cholestyramine": [
+   "colestiramina"
+  ],
+  "cholecalciferol": [
+   "colecalciferol"
+  ],
+  "ergocalciferol": [
+   "ergocalciferol"
+  ],
+  "lactase": [
+   "lactasa"
+  ]
+ }
+}
