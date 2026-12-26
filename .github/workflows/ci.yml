@@ -2,18 +2,18 @@ name: NutriKen CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, develop ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, develop ]
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
@@ -23,5 +23,11 @@ jobs:
           pip install -r requirements.txt
           pip install pytest fastapi httpx
 
+      - name: Data integrity guard (markers)
+        # Fase 0: expected to fail while [DOSIS_CLINICA_REMOVIDA] markers remain.
+        # Remove continue-on-error when Fase 2 closes (target: 2027-02-28).
+        continue-on-error: true
+        run: python scripts/check_data_integrity.py
+
       - name: Run tests
-        run: pytest -v
+        run: pytest -q
