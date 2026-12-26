@@ -1,0 +1,5 @@
+# Clinical data and engine changes require the owner's review (Fase 0).
+/local_db/ @abrangel
+/supabase_schema.sql @abrangel
+/nutriken_engine.py @abrangel
+/tests/baseline.json @abrangel
