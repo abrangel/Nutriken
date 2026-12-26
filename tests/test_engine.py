@@ -221,11 +221,12 @@ def _herb(name="Ginkgo biloba", raw="", lines=None, foods=None, summary=""):
 
 class TestAnalyzeInteractions:
     def test_vacio(self):
-        assert eng.analyze_interactions([], []) == {"drug_alerts": [], "food_alerts": []}
+        assert eng.analyze_interactions([], []) == {"drug_alerts": [], "food_alerts": [], "not_evaluated": []}
 
     def test_hierba_con_error_se_salta(self):
         res = eng.analyze_interactions([{"error": "not found"}], ["warfarin"])
-        assert res == {"drug_alerts": [], "food_alerts": []}
+        # warfarina es fármaco reconocido: evaluado aunque la hierba falle.
+        assert res == {"drug_alerts": [], "food_alerts": [], "not_evaluated": []}
 
     def test_critica_sangrado(self):
         h = _herb(raw="warfarin",
