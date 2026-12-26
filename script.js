@@ -197,6 +197,13 @@ function renderClinical(d) {
     html += '<div style="background:var(--bg1);border:1px solid var(--border);border-radius:var(--r);padding:12px 16px;margin-bottom:20px;font-size:13px;color:var(--text-dim)">' +
       '<strong>No evaluado:</strong> ' + neNames + '. No se encontró en la base de alias; esto <strong>no</strong> significa que sea seguro. Verificar con un profesional.</div>';
   }
+  if (d.no_data_pairs && d.no_data_pairs.length) {
+    var ndPairs = d.no_data_pairs.map(function(x){
+      return (String(x.herb||'') + ' + ' + String(x.drug||'')).replace(/[<>&"]/g,'');
+    }).join('; ');
+    html += '<div style="background:var(--bg1);border:1px solid var(--border);border-radius:var(--r);padding:12px 16px;margin-bottom:20px;font-size:13px;color:var(--text-dim)">' +
+      '<strong>Sin datos para este par:</strong> ' + ndPairs + '. No hay información de interacción para esta combinación en la base; esto <strong>no</strong> significa que no exista interacción. Verificar con un profesional.</div>';
+  }
   rw.innerHTML = html;
 
   if (d.genes && d.genes.length) { show('c-genes'); makeGenePills(d.genes, 'c-genes-body'); }

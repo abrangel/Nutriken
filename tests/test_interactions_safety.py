@@ -100,3 +100,65 @@ def test_accented_spanish_alias_matches():
     out = eng.analyze_interactions([h], ["apixabán"])
     assert out["drug_alerts"]
     assert out["not_evaluated"] == []
+
+
+# --- Auditoría Claude 26 dic 2026, punto 2: negaciones que bajaban la
+# severidad. Un no/not en la línea suprimía cualquier término de riesgo;
+# la negación solo debe afectar al término inmediato de su cláusula.
+
+def test_negation_in_other_clause_does_not_suppress_avoid():
+    h = herb("HerbA", ["Warfarin: no evidence of safety; avoid combination"])
+    out = eng.analyze_interactions([h], ["warfarin"])
+    assert out["drug_alerts"][0]["severity_tone"] == "crit"
+
+
+def test_should_not_be_combined_is_critical():
+    h = herb("HerbA", ["Warfarin: should not be combined"])
+    out = eng.analyze_interactions([h], ["warfarin"])
+    assert out["drug_alerts"][0]["severity_tone"] == "crit"
+
+
+def test_not_recommended_is_critical():
+    h = herb("HerbA", ["Warfarin: not recommended with anticoagulants"])
+    out = eng.analyze_interactions([h], ["warfarin"])
+    assert out["drug_alerts"][0]["severity_tone"] == "crit"
+
+
+def test_immediate_negation_still_suppresses():
+    # La negación inmediata sí cuenta: no debe disparar crítica.
+    for line in ["Warfarin: no bleeding risk was observed in the study.",
+                 "Warfarin: without increased bleeding risk in trials."]:
+        h = herb("HerbA", [line])
+        out = eng.analyze_interactions([h], ["warfarin"])
+        assert out["drug_alerts"][0]["severity_tone"] != "crit", line
+
+
+# --- Auditoría Claude 26 dic 2026, punto 3: "reconocido" no es "cubierto".
+# Fármaco reconocido sin datos para esa hierba debe decir "sin datos para
+# este par", nunca leerse como "sin interacción".
+
+def test_known_drug_no_data_for_pair_is_explicit():
+    h = herb("HerbB", ["Aspirin: increases bleeding risk."])
+    out = eng.analyze_interactions([h], ["warfarina"])
+    assert out["drug_alerts"] == []
+    assert out["not_evaluated"] == []
+    assert out["no_data_pairs"] == [{
+        "herb": "HerbB", "drug": "warfarina",
+        "status": "sin_datos_para_este_par",
+    }]
+
+
+def test_no_data_pairs_only_for_pairs_without_alert():
+    a = herb("HerbA", ["Warfarin: may increase bleeding; avoid"])
+    b = herb("HerbB", ["Aspirin: increases bleeding risk."])
+    out = eng.analyze_interactions([a, b], ["warfarin", "aspirin"])
+    pairs = {(p["herb"], p["drug"]) for p in out["no_data_pairs"]}
+    # HerbA+aspirin y HerbB+warfarin no tienen datos; los otros dos pares sí.
+    assert pairs == {("HerbA", "aspirin"), ("HerbB", "warfarin")}
+
+
+def test_unknown_drug_stays_not_evaluated_not_no_data():
+    h = herb("HerbB", ["Warfarin: avoid"])
+    out = eng.analyze_interactions([h], ["fármacoinexistente"])
+    assert out["not_evaluated"] == ["fármacoinexistente"]
+    assert out["no_data_pairs"] == []
