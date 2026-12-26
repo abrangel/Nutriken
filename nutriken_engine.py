@@ -14,6 +14,19 @@ from fastapi.responses import Response
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
 
+_DOSE_MARKER = "[DOSIS_CLINICA_REMOVIDA]"
+def sanitize_public(obj, lang="es"):
+    """Sustituye el marcador interno al renderizar: nunca llega al usuario."""
+    repl = "dose under review" if lang == "en" else "dosis en revisión"
+    if isinstance(obj, str):
+        return obj.replace(_DOSE_MARKER, repl)
+    if isinstance(obj, dict):
+        return {k: sanitize_public(v, lang) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [sanitize_public(v, lang) for v in obj]
+    return obj
+
+
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH  = BASE_DIR / "local_db" / "nutriken_cache.db"
 Path("local_db").mkdir(exist_ok=True)
@@ -3073,12 +3086,12 @@ def find_dosing(name: str) -> dict:
     key = _norm_dose_key(name)
     hit = _DOSING_INDEX.get(key)
     if hit:
-        return public_dosing_view(hit)
+        return sanitize_public(public_dosing_view(hit))
     # fallback por PREFIJO (evita falsos positivos de substring, p.ej. 'ala' en 'betaalanine')
     if len(key) >= 4:
         for k, it in _DOSING_INDEX.items():
             if k and (k.startswith(key) or key.startswith(k)):
-                return public_dosing_view(it)
+                return sanitize_public(public_dosing_view(it))
     return None
 
 @app.get("/api/dosing")
@@ -3356,14 +3369,14 @@ def _t2(lang, es, en):
 async def api_plan(q: str, lang: str = "es"):
     async with httpx.AsyncClient(trust_env=False, headers={"User-Agent": "NutriKen/2.0"}) as client:
         plan = await _build_plan(q, [], lang, client)
-    return plan
+    return sanitize_public(plan, lang)
 
 @app.get("/api/plan/export")
 async def api_plan_export(q: str, lang: str = "es"):
     from plan_template import render_plan_html
     async with httpx.AsyncClient(trust_env=False, headers={"User-Agent": "NutriKen/2.0"}) as client:
         plan = await _build_plan(q, [], lang, client)
-    html_str = render_plan_html(plan, lang)
+    html_str = sanitize_public(render_plan_html(plan, lang), lang)
     from fastapi.responses import HTMLResponse
     return HTMLResponse(content=html_str)
 
@@ -3421,7 +3434,7 @@ async def clinical_analysis(req: ClinicalQuery):
             if (req.lang or "es") == "en":
                 for f in ("description", "drug_alerts", "food_alerts"):
                     resp[f] = await translate_obj(resp[f], client, "en")
-            return resp
+            return sanitize_public(resp, req.lang or "es")
         else:
             # FREE SEARCH — any unknown term
             free = await free_search(query_en, req.query, client)
@@ -3445,7 +3458,7 @@ async def clinical_analysis(req: ClinicalQuery):
             if (req.lang or "es") == "en":
                 for f in ("description", "drug_alerts", "food_alerts"):
                     resp[f] = await translate_obj(resp[f], client, "en")
-            return resp
+            return sanitize_public(resp, req.lang or "es")
 
 
 # ── ENDPOINT 2: GEN ───────────────────────────────────────────────────────────
@@ -3464,12 +3477,12 @@ async def gene_analysis(req: GeneQuery):
         all_slugs = list(set(s for r in related for s in r["nutrients"][:2]))[:6]
         herbs = [h for h in await asyncio.gather(*[fetch_msk_herb(s,client) for s in all_slugs]) if "error" not in h]
         refs = await search_pubmed(f"{' '.join(genes[:3])} nutrition SNP nutrigenomics clinical", client, n=5)
-    return {
+    return sanitize_public({
         "genes_queried": genes,
         "genes_info": [g for g in genes_info if "error" not in g],
         "related_conditions": related, "supplements": herbs, "references": refs,
         "timestamp": datetime.datetime.now().isoformat()
-    }
+    })
 
 
 # ── ENDPOINT 3: SUPLEMENTO ────────────────────────────────────────────────────
@@ -3490,9 +3503,9 @@ async def nutrient_analysis(req: NutrientQuery):
         if "error" in herb:
             _bot = find_botanical(req.nutrient); _dz = find_dosing(req.nutrient)
             if _bot or _dz:
-                return {"nutrient": req.nutrient, "slug": slug, "msk_data": {}, "pathway": {},
+                return sanitize_public({"nutrient": req.nutrient, "slug": slug, "msk_data": {}, "pathway": {},
                         "references": [], "dosing": _dz, "herb_evidence": _HERBS_EVIDENCE.get(slug),
-                        "botanical": _bot, "timestamp": datetime.datetime.now().isoformat()}
+                        "botanical": _bot, "timestamp": datetime.datetime.now().isoformat()})
             raise HTTPException(status_code=404,
                 detail=f"'{req.nutrient}' no encontrado en MSK. Prueba: omega-3, vitamin-d, berberine, turmeric, milk-thistle, coenzyme-q10, garlic, green-tea, magnesium, probiotics")
 
@@ -3506,12 +3519,12 @@ async def nutrient_analysis(req: NutrientQuery):
                 pathway = {"id":cid,"name":parts[1] if len(parts)>1 else slug,"kegg_url":f"https://www.kegg.jp/entry/{cid}"}
         except: pass
 
-    return {"nutrient":req.nutrient,"slug":slug,"msk_data":herb,"pathway":pathway,
+    return sanitize_public({"nutrient":req.nutrient,"slug":slug,"msk_data":herb,"pathway":pathway,
             "references":refs,"msk_url":f"https://www.mskcc.org/cancer-care/integrative-medicine/herbs/{slug}",
             "dosing":find_dosing(req.nutrient),
             "herb_evidence":_HERBS_EVIDENCE.get(slug),
             "botanical":find_botanical(req.nutrient),
-            "timestamp":datetime.datetime.now().isoformat()}
+            "timestamp":datetime.datetime.now().isoformat()})
 
 
 

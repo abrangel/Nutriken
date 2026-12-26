@@ -1,1 +1,478 @@
-{"items":{"magnesium":{"sources":[{"field":"upper_limit","org":"NIH ODS / IOM","quote":"UL 350 mg/day from supplements and medicines only (adults)","retrieved_at":"2026-12-26","title":"Magnesium: Fact Sheet for Health Professionals","type":"upper_limit","url":"https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/","verdict":"El 350 original es el UL de EEUU (IOM/NIH), no un UL generico."},{"field":"upper_limit","org":"EFSA / SCF","quote":"UL 250 mg/day for readily dissociable magnesium salts in supplements/added to foods","retrieved_at":"2026-12-26","title":"Overview on Tolerable Upper Intake Levels (SCF/EFSA NDA)","type":"upper_limit","url":"https://www.efsa.europa.eu/en/data-report/overview-tolerable-upper-intake-levels-derived-scf-and-efsa-nda-panel","verdict":"CONFLICTO: EFSA fija 250 mg/dia, menor que NIH 350. La entrada debe nombrar el organismo; no publicar como 'UL' a secas."}],"status":"conflict_pending_human_review"},"omega3":{"sources":[{"field":"upper_limit","org":"EFSA NDA Panel","quote":"Supplemental intakes of EPA and DHA combined at doses up to 5 g/day do not raise safety concerns for adults; dietary recommendations are between 250 and 500 mg/day. Data insufficient to establish a UL.","retrieved_at":"2026-12-26","title":"Scientific Opinion on the Tolerable Upper Intake Level of EPA, DHA and DPA (EFSA Journal 2012;10(7):2815)","type":"safety_level","url":"https://doi.org/10.2903/j.efsa.2012.2815","verdict":"250-500 mg respalda standard_dose. El '<=5 g/dia (EFSA)' NO es un UL: EFSA no establecio UL; es nivel sin preocupacion de seguridad. Corregir etiqueta al revisar."}],"status":"source_checked_pending_human_review"},"vitd":{"sources":[{"field":"upper_limit","org":"NIH ODS / Food and Nutrition Board","quote":"Adults 19 years and older: upper limit 100 mcg (4,000 IU); recommended 15 mcg (600 IU), 20 mcg (800 IU) over 70","retrieved_at":"2026-12-26","title":"Vitamin D: Fact Sheet for Consumers / Health Professionals","type":"upper_limit","url":"https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/","verdict":"UL 4000 UI respaldado. standard 800-2000 supera RDA; therapeutic 4000-10000 supera el UL: solo con supervision y control 25-OH-D, no publicar sin revision."}],"status":"source_checked_pending_human_review"}},"note":"Verificacion semilla 26 dic 2026: fuente que CONTIENE la cifra + cita textual breve. Estado sigue draft hasta aprobacion humana (Ken, medico Ecuador).","version":"1.0"}
+{
+ "items": {
+  "ashwagandha": {
+   "sources": [
+    {
+     "field": "therapeutic_dose",
+     "org": "Chandrasekhar et al. (PMC)",
+     "quote": "They were randomized to either the placebo control group or the study drug treatment group, and were asked to take one capsule twice a day for a period of 60 days. In the study drug treatment group, each capsule contained 300 mg of high-concentration full-spectrum extract from the root of the Ashwagandha plant.",
+     "retrieved_at": "2026-12-26",
+     "section": "Abstract",
+     "source_text_excerpt": "Abstract: They were randomized to either the placebo control group or the study drug treatment group, and were asked to take one capsule twice a day for a period of 60 days. In the study drug treatment group, each capsule contained 300 mg of high-concentration full-spectrum extract from the root of the Ashwagandha plant.",
+     "title": "A Prospective, Randomized Double-Blind, Placebo-Controlled Study of Safety and Efficacy of a High-Concentration Full-Spectrum Extract of Ashwagandha Root in Reducing Stress and Anxiety in Adults",
+     "type": "randomized_trial",
+     "url": "https://pmc.ncbi.nlm.nih.gov:443/articles/PMC3573577/",
+     "verdict": "Respalda 600 mg/dia (300 mg x2, 60 dias) = extremo alto de standard y therapeutic del original, para ese extracto de raiz; 300 mg/dia y Sensoril no quedan respaldados por este ensayo. Sin UL en esta fuente."
+    }
+   ],
+   "status": "source_checked_pending_human_review"
+  },
+  "b12": {
+   "sources": [
+    {
+     "field": "standard_dose",
+     "org": "NIH Office of Dietary Supplements (ODS)",
+     "quote": "| Adults | 2.4 mcg |",
+     "retrieved_at": "2026-12-26",
+     "section": "How much vitamin B12 do I need?",
+     "source_text_excerpt": "How much vitamin B12 do I need?: | Adults | 2.4 mcg |",
+     "title": "Vitamin B12 - Consumer",
+     "type": "fact_sheet",
+     "url": "https://ods.od.nih.gov/factsheets/VitaminB12-Consumer/",
+     "verdict": "Respalda standard 2.4 ug/dia (RDA)."
+    },
+    {
+     "field": "therapeutic_dose",
+     "org": "NIH Office of Dietary Supplements (ODS)",
+     "quote": "Some provide doses of vitamin B12 that are much higher than recommended amounts, such as 500 mcg or 1,000 mcg, but your body absorbs only a small percentage of it. These doses are considered safe.",
+     "retrieved_at": "2026-12-26",
+     "section": "What kinds of vitamin B12 dietary supplements are available?",
+     "source_text_excerpt": "What kinds of vitamin B12 dietary supplements are available?: Some provide doses of vitamin B12 that are much higher than recommended amounts, such as 500 mcg or 1,000 mcg, but your body absorbs only a small percentage of it. These doses are considered safe.",
+     "title": "Vitamin B12 - Consumer",
+     "type": "fact_sheet",
+     "url": "https://ods.od.nih.gov/factsheets/VitaminB12-Consumer/",
+     "verdict": "Respalda que 500-1000 ug son dosis de suplemento consideradas seguras; no establece que sean la dosis terapeutica necesaria en deficit/malabsorcion. Coherente con UL no establecido."
+    }
+   ],
+   "status": "source_checked_pending_human_review"
+  },
+  "berberine": {
+   "sources": [
+    {
+     "field": "therapeutic_dose",
+     "org": "Yin et al., Metabolism (trial)",
+     "quote": "In study A, 36 adults with newly diagnosed type 2 diabetes mellitus were randomly assigned to treatment with berberine or metformin (0.5 g 3 times a day) in a 3-month trial.",
+     "retrieved_at": "2026-12-26",
+     "section": "Abstract",
+     "source_text_excerpt": "Abstract: In study A, 36 adults with newly diagnosed type 2 diabetes mellitus were randomly assigned to treatment with berberine or metformin (0.5 g 3 times a day) in a 3-month trial.",
+     "title": "Efficacy of berberine in patients with type 2 diabetes mellitus (Metabolism 2008;57:712-717)",
+     "type": "randomized_trial",
+     "url": "https://www.paulinamedicalclinic.com/wp-content/uploads/2013/11/2008-berb-in-dm-type-2.pdf",
+     "verdict": "Respalda therapeutic_dose 1500 mg/dia repartido y el limite temporal <=3 meses del original; standard 500 mg 2x/dia (1000 mg) no es la dosis de este ensayo. Sin UL en esta fuente: 'No establecido' no verificado como UL."
+    }
+   ],
+   "status": "source_checked_pending_human_review"
+  },
+  "calcium": {
+   "sources": [
+    {
+     "field": "standard_dose",
+     "org": "NIH Office of Dietary Supplements (ODS)",
+     "quote": "| Adults 19–50 years | 1,000 mg |",
+     "retrieved_at": "2026-12-26",
+     "section": "How much calcium do I need?",
+     "source_text_excerpt": "How much calcium do I need?: | Adults 19–50 years | 1,000 mg |",
+     "title": "Calcium - Consumer",
+     "type": "fact_sheet",
+     "url": "https://ods.od.nih.gov/factsheets/Calcium-Consumer/",
+     "verdict": "Respalda 1000 mg/dia 19-50 anos; 1200 mg aplica a mujeres 51-70 y adultos 71+ en la misma tabla, no a todo adulto."
+    },
+    {
+     "field": "therapeutic_dose",
+     "org": "NIH Office of Dietary Supplements (ODS)",
+     "quote": "Calcium is absorbed best when you take 500 mg or less at one time.",
+     "retrieved_at": "2026-12-26",
+     "section": "What kinds of calcium dietary supplements are available?",
+     "source_text_excerpt": "What kinds of calcium dietary supplements are available?: Calcium is absorbed best when you take 500 mg or less at one time.",
+     "title": "Calcium - Consumer",
+     "type": "fact_sheet",
+     "url": "https://ods.od.nih.gov/factsheets/Calcium-Consumer/",
+     "verdict": "Respalda fraccionar <=500 mg por toma del original."
+    },
+    {
+     "field": "upper_limit",
+     "org": "NIH Office of Dietary Supplements (ODS)",
+     "quote": "| Adults 19–50 years | 2,500 mg |",
+     "retrieved_at": "2026-12-26",
+     "section": "Can calcium be harmful?",
+     "source_text_excerpt": "Can calcium be harmful?: | Adults 19–50 years | 2,500 mg |",
+     "title": "Calcium - Consumer",
+     "type": "upper_limit",
+     "url": "https://ods.od.nih.gov/factsheets/Calcium-Consumer/",
+     "verdict": "Respalda UL 2500 mg/dia solo 19-50 anos; en 51+ el UL de la misma tabla es 2000 mg/dia: el original '2500 mg/dia (UL)' sin edad es incompleto."
+    }
+   ],
+   "status": "source_checked_pending_human_review"
+  },
+  "coq10": {
+   "sources": [
+    {
+     "field": "therapeutic_dose",
+     "org": "Q-SYMBIO investigators (PMC)",
+     "quote": "Patients with moderate to severe HF were randomized to CoQ10 300 mg daily or placebo in addition to standard therapy.",
+     "retrieved_at": "2026-12-26",
+     "section": "Methods",
+     "source_text_excerpt": "Methods: Patients with moderate to severe HF were randomized to CoQ10 300 mg daily or placebo in addition to standard therapy.",
+     "title": "Effect of coenzyme Q10 in Europeans with chronic heart failure: A sub-group analysis of the Q-SYMBIO randomized double-blind trial",
+     "type": "randomized_trial",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8086660/",
+     "verdict": "Respalda therapeutic 300 mg/dia solo para insuficiencia cardiaca (anadido a terapia estandar); no respalda standard 100-200 ni miopatia por estatinas. Sin UL en esta fuente."
+    }
+   ],
+   "status": "source_checked_pending_human_review"
+  },
+  "creatine": {
+   "sources": [
+    {
+     "field": "standard_dose",
+     "org": "International Society of Sports Nutrition (ISSN)",
+     "quote": "This protocol is characterized by ingesting approximately 0.3 grams/kg/day of CM for 5 – 7 days (e.g., ≃5 grams taken four times per day) and 3–5 grams/day thereafter [18,22].",
+     "retrieved_at": "2026-12-26",
+     "section": "Supplementation Protocols and Effects on Muscle Creatine Stores",
+     "source_text_excerpt": "Supplementation Protocols and Effects on Muscle Creatine Stores: This protocol is characterized by ingesting approximately 0.3 grams/kg/day of CM for 5 – 7 days (e.g., ≃5 grams taken four times per day) and 3–5 grams/day thereafter [18,22].",
+     "title": "International Society of Sports Nutrition position stand: creatine supplementation and exercise",
+     "type": "position_stand",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2048496/",
+     "verdict": "Respalda standard 3-5 g/dia y carga ~20 g/dia (5 g x4) 5-7 dias del original. 'Seguro a 3-5 g' no equivale a UL formal."
+    }
+   ],
+   "status": "source_checked_pending_human_review"
+  },
+  "curcumin": {
+   "sources": [
+    {
+     "field": "upper_limit",
+     "org": "BfR citing EFSA",
+     "quote": "Within the context of the evaluation of curcumin as a food additive (E100), the European Food Safety Authority (EFSA) has derived an acceptable daily intake (ADI) for curcumin of 3 mg/kg body weight (bw) and day.",
+     "retrieved_at": "2026-12-26",
+     "section": "BfR Opinion No 040/2021 (summary)",
+     "source_text_excerpt": "BfR Opinion No 040/2021 (summary): Within the context of the evaluation of curcumin as a food additive (E100), the European Food Safety Authority (EFSA) has derived an acceptable daily intake (ADI) for curcumin of 3 mg/kg body weight (bw) and day.",
+     "title": "Curcumin in food supplements: Acceptable daily intake may be exceeded (BfR Opinion No 040/2021)",
+     "type": "safety_level",
+     "url": "https://www.bfr.bund.de/cm/349/curcumin-in-food-supplements-acceptable-daily-intake-may-be-exceeded.pdf",
+     "verdict": "CONFLICTO a revisar: ADI 3 mg/kg/dia (~210 mg/dia a 70 kg) queda muy por debajo de standard 500-1000 y therapeutic 1000-2000 mg/dia si son curcumina; el original dice extracto y UL 'No establecido', pero si existe ADI EFSA (E100) que BfR aplica a suplementos a largo plazo. No publicar sin revision humana de forma/contenido de curcuminoides."
+    }
+   ],
+   "status": "source_checked_pending_human_review"
+  },
+  "folate": {
+   "sources": [
+    {
+     "field": "standard_dose",
+     "org": "NIH Office of Dietary Supplements (ODS)",
+     "quote": "| Adults 19+ years | 400 mcg DFE |",
+     "retrieved_at": "2026-12-26",
+     "section": "How much folate do I need?",
+     "source_text_excerpt": "How much folate do I need?: | Adults 19+ years | 400 mcg DFE |",
+     "title": "Folate - Consumer",
+     "type": "fact_sheet",
+     "url": "http://ods.od.nih.gov/factsheets/Folate-Consumer?print=1",
+     "verdict": "Respalda standard 400 ug DFE/dia. Ojo: DFE no es ug de acido folico."
+    },
+    {
+     "field": "upper_limit",
+     "org": "NIH Office of Dietary Supplements (ODS)",
+     "quote": "| Adults 19+ years | 1,000 mcg |",
+     "retrieved_at": "2026-12-26",
+     "section": "Can folate be harmful?",
+     "source_text_excerpt": "Can folate be harmful?: | Adults 19+ years | 1,000 mcg |",
+     "title": "Folate - Consumer",
+     "type": "upper_limit",
+     "url": "http://ods.od.nih.gov/factsheets/Folate-Consumer?print=1",
+     "verdict": "Respalda UL 1000 ug/dia para folato de suplementos/alimentos fortificados; therapeutic 400-800 ug/dia queda por debajo si es acido folico, pero mezclar DFE y ug en el original exige revision."
+    }
+   ],
+   "status": "source_checked_pending_human_review"
+  },
+  "iron": {
+   "sources": [
+    {
+     "field": "standard_dose",
+     "org": "NIH Office of Dietary Supplements (ODS)",
+     "quote": "| Adult women 19–50 years | 18 mg |",
+     "retrieved_at": "2026-12-26",
+     "section": "How much iron do I need?",
+     "source_text_excerpt": "How much iron do I need?: | Adult women 19–50 years | 18 mg |",
+     "title": "Iron - Consumer",
+     "type": "fact_sheet",
+     "url": "https://ods.od.nih.gov/factsheets/Iron-Consumer/",
+     "verdict": "Junto a Adult men 19-50 years 8 mg de la misma tabla, respalda standard 8-18 mg/dia segun sexo/edad."
+    },
+    {
+     "field": "upper_limit",
+     "org": "NIH Office of Dietary Supplements (ODS)",
+     "quote": "| Adults 19+ years | 45 mg |",
+     "retrieved_at": "2026-12-26",
+     "section": "Can iron be harmful?",
+     "source_text_excerpt": "Can iron be harmful?: | Adults 19+ years | 45 mg |",
+     "title": "Iron - Consumer",
+     "type": "upper_limit",
+     "url": "https://ods.od.nih.gov/factsheets/Iron-Consumer/",
+     "verdict": "Respalda UL 45 mg/dia; therapeutic 40-65 mg elemental supera el UL en su extremo alto: solo con prescripcion/control por deficit, como advierte la misma seccion."
+    }
+   ],
+   "status": "source_checked_pending_human_review"
+  },
+  "k2": {
+   "sources": [
+    {
+     "field": "standard_dose",
+     "org": "NIH Office of Dietary Supplements (ODS)",
+     "quote": "| Adult men 19 years and older | 120 mcg |",
+     "retrieved_at": "2026-12-26",
+     "section": "How much vitamin K do I need?",
+     "source_text_excerpt": "How much vitamin K do I need?: | Adult men 19 years and older | 120 mcg |",
+     "title": "Vitamin K - Consumer",
+     "type": "fact_sheet",
+     "url": "https://ods.od.nih.gov/factsheets/VitaminK-Consumer/",
+     "verdict": "Junto a Adult women 90 mcg respalda 90-120 ug/dia como ingesta adecuada de vitamina K total, NO especificamente K2 MK-7; therapeutic 180 ug/dia MK-7 no respaldado por esta fuente."
+    },
+    {
+     "field": "upper_limit",
+     "org": "NIH Office of Dietary Supplements (ODS)",
+     "quote": "Vitamin K has not been shown to cause any harm.",
+     "retrieved_at": "2026-12-26",
+     "section": "Can vitamin K be harmful?",
+     "source_text_excerpt": "Can vitamin K be harmful?: Vitamin K has not been shown to cause any harm.",
+     "title": "Vitamin K - Consumer",
+     "type": "fact_sheet",
+     "url": "https://ods.od.nih.gov/factsheets/VitaminK-Consumer/",
+     "verdict": "Coherente con UL no establecido, pero no prueba seguridad de 180 ug/dia de MK-7 ni elimina interaccion con warfarina."
+    }
+   ],
+   "status": "source_checked_pending_human_review"
+  },
+  "magnesium": {
+   "sources": [
+    {
+     "field": "upper_limit",
+     "org": "NIH ODS / IOM",
+     "quote": "The Tolerable Upper Intake Level for supplemental magnesium is 350 mg for adults",
+     "retrieved_at": "2026-12-26",
+     "section": "Health Risks from Excessive Magnesium",
+     "source_text_excerpt": "Health Risks from Excessive Magnesium: The Tolerable Upper Intake Level for supplemental magnesium is 350 mg for adults, and it ranges from 65 to 350 mg for children and adolescents, depending on age. The ULs only include magnesium from dietary supplements and medications; they do not include magnesium found naturally in food and beverages.",
+     "title": "Magnesium: Fact Sheet for Health Professionals",
+     "type": "upper_limit",
+     "url": "https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/",
+     "verdict": "350 es UL NIH/IOM suplementario; nombrar organismo."
+    },
+    {
+     "field": "upper_limit",
+     "org": "EFSA / SCF",
+     "quote": "an UL of 250 mg Mg per day can be established for readily dissociable magnesium salts",
+     "retrieved_at": "2026-12-26",
+     "section": "6. DERIVATION OF A TOLERABLE UPPER INTAKE LEVEL (UL)",
+     "source_text_excerpt": "6. DERIVATION OF A TOLERABLE UPPER INTAKE LEVEL (UL): Based on a NOAEL of 250 mg Mg per day and an uncertainty factor of 1.0 an UL of 250 mg Mg per day can be established for readily dissociable magnesium salts (e.g., chloride, sulphate, aspartate, lactate) and compounds like MgO in nutritional supplements, water, or added to food and beverages.",
+     "title": "Opinion on the Tolerable Upper Intake Level of Magnesium (SCF, 2001)",
+     "type": "upper_limit",
+     "url": "https://food.ec.europa.eu/system/files/2020-12/sci-com_scf_out105_en.pdf",
+     "verdict": "CONFLICTO EFSA 250 < NIH 350; no publicar UL a secas."
+    }
+   ],
+   "status": "conflict_pending_human_review"
+  },
+  "melatonin": {
+   "sources": [
+    {
+     "field": "standard_dose",
+     "org": "EFSA NDA Panel",
+     "quote": "The Panel considers that in order to obtain the claimed effect, 1 mg of melatonin should be consumed close to bedtime.",
+     "retrieved_at": "2026-12-26",
+     "section": "Conclusions (abstract)",
+     "source_text_excerpt": "Conclusions (abstract): The Panel considers that in order to obtain the claimed effect, 1 mg of melatonin should be consumed close to bedtime.",
+     "title": "Scientific Opinion on the substantiation of a health claim related to melatonin and reduction of sleep onset latency (EFSA Journal 2011;9(6):2241)",
+     "type": "health_claim_opinion",
+     "url": "https://orbit.dtu.dk/en/publications/efsa-panel-on-dietetic-products-nutrition-and-allergies-nda-scien-148",
+     "verdict": "Respalda 1 mg cerca de dormir, dentro de standard 0.5-3 mg; no respalda el extremo 3 mg ni therapeutic hasta 5 mg (jet lag es otra opinion EFSA, no citada aqui). Sin UL en esta fuente."
+    }
+   ],
+   "status": "source_checked_pending_human_review"
+  },
+  "nac": {
+   "sources": [
+    {
+     "field": "standard_dose",
+     "org": "MHRA SmPC via patient-info.co.uk",
+     "quote": "Adults including elderly and adolescents 14 years and older: 600 mg (1 capsule) once daily.",
+     "retrieved_at": "2026-12-26",
+     "section": "4.2 Posology and method of administration",
+     "source_text_excerpt": "4.2 Posology and method of administration: Adults including elderly and adolescents 14 years and older: 600 mg (1 capsule) once daily.",
+     "title": "Summary of Product Characteristics - Acetylcysteine 600 mg capsules",
+     "type": "drug_label_smpc",
+     "url": "https://patient-info.co.uk/acetylcysteine-600mg-capsules-193440/summary-of-medicine-characteristics",
+     "verdict": "Respalda standard 600 mg/dia como mucolitico; therapeutic 1200-1800 mg/dia y hepatoproteccion no respaldados por esta ficha. Sin UL en esta fuente."
+    }
+   ],
+   "status": "source_checked_pending_human_review"
+  },
+  "omega3": {
+   "sources": [
+    {
+     "field": "upper_limit",
+     "org": "EFSA NDA Panel",
+     "quote": "Supplemental intakes of EPA and DHA combined at doses up to 5 g/day, and supplemental intakes of EPA alone up to 1.8 g/day, do not raise safety concerns for adults.",
+     "retrieved_at": "2026-12-26",
+     "section": "Abstract / Conclusions",
+     "source_text_excerpt": "Abstract: Available data are insufficient to establish a UL for n-3 LCPUFA (individually or combined) for any population group. Supplemental intakes of EPA and DHA combined at doses up to 5 g/day, and supplemental intakes of EPA alone up to 1.8 g/day, do not raise safety concerns for adults. Dietary recommendations for EPA and DHA based on cardiovascular risk considerations for European adults are between 250 and 500 mg/day.",
+     "title": "Scientific Opinion on the Tolerable Upper Intake Level of EPA, DHA and DPA (EFSA Journal 2012;10(7):2815)",
+     "type": "safety_level",
+     "url": "https://doi.org/10.2903/j.efsa.2012.2815",
+     "verdict": "No es UL; nivel sin preocupacion. 250-500 respalda standard."
+    }
+   ],
+   "status": "source_checked_pending_human_review"
+  },
+  "probiotics": {
+   "sources": [
+    {
+     "field": "standard_dose",
+     "org": "NIH Office of Dietary Supplements (ODS)",
+     "quote": "Examples of amounts of CFUs that you might see on a label are 1 x 109 (1 billion) CFUs and 1 x 1010 (10 billion) CFUs.",
+     "retrieved_at": "2026-12-26",
+     "section": "What kinds of probiotic dietary supplements are available?",
+     "source_text_excerpt": "What kinds of probiotic dietary supplements are available?: Examples of amounts of CFUs that you might see on a label are 1 x 109 (1 billion) CFUs and 1 x 1010 (10 billion) CFUs.",
+     "title": "Probiotics - Consumer",
+     "type": "fact_sheet",
+     "url": "https://ods.od.nih.gov/factsheets/Probiotics-Consumer/",
+     "verdict": "1-10 mil millones UFC son ejemplos de etiqueta, no dosis recomendada: el standard original no debe presentarse como recomendacion oficial."
+    },
+    {
+     "field": "therapeutic_dose",
+     "org": "NIH Office of Dietary Supplements (ODS)",
+     "quote": "There are no official recommendations that cover the use of probiotics by healthy people.",
+     "retrieved_at": "2026-12-26",
+     "section": "What should I know about choosing a probiotic?",
+     "source_text_excerpt": "What should I know about choosing a probiotic?: There are no official recommendations that cover the use of probiotics by healthy people.",
+     "title": "Probiotics - Consumer",
+     "type": "fact_sheet",
+     "url": "https://ods.od.nih.gov/factsheets/Probiotics-Consumer/",
+     "verdict": "Therapeutic 10-50 mil millones UFC/dia NO respaldado como rango general; la dosis depende de cepa/indicacion. Pendiente fuente por cepa si se quiere mantener."
+    }
+   ],
+   "status": "source_checked_pending_human_review"
+  },
+  "psyllium": {
+   "sources": [
+    {
+     "field": "standard_dose",
+     "org": "DailyMed (U.S. National Library of Medicine)",
+     "quote": "Psyllium husk approximately 3.4 g",
+     "retrieved_at": "2026-12-26",
+     "section": "Drug Facts - Active ingredient (in each PACKET (5.8 g))",
+     "source_text_excerpt": "Drug Facts - Active ingredient (in each PACKET (5.8 g)): Psyllium husk approximately 3.4 g",
+     "title": "METAMUCIL THERAPY FOR REGULARITY- psyllium husk powder",
+     "type": "drug_label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=a9824f73-5ea2-4a65-a926-3a57561441b8",
+     "verdict": "Cada sobre de 5.8 g aporta ~3.4 g de cascara: el '5 g 1-3x/dia' original confunde peso del producto con psyllium; revisar que gramos se declaran."
+    },
+    {
+     "field": "standard_dose",
+     "org": "DailyMed (U.S. National Library of Medicine)",
+     "quote": "| Adults 12 yrs. & older | 1 packet in 8 oz of liquid at the first sign of irregularity.<br>Can be taken up to 3 times daily. |",
+     "retrieved_at": "2026-12-26",
+     "section": "Directions",
+     "source_text_excerpt": "Directions: | Adults 12 yrs. & older | 1 packet in 8 oz of liquid at the first sign of irregularity.<br>Can be taken up to 3 times daily. |",
+     "title": "METAMUCIL THERAPY FOR REGULARITY- psyllium husk powder",
+     "type": "drug_label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=a9824f73-5ea2-4a65-a926-3a57561441b8",
+     "verdict": "Respalda frecuencia hasta 3x/dia en adultos para irregularidad; therapeutic 10-20 g/dia para colesterol/glucemia no respaldado por esta etiqueta."
+    }
+   ],
+   "status": "source_checked_pending_human_review"
+  },
+  "rhodiola": {
+   "sources": [
+    {
+     "field": "standard_dose",
+     "org": "European Medicines Agency (EMA/HMPC)",
+     "quote": "Adults and Elderly Single dose: 144-200 mg Dosage frequency: 1-2 times daily Daily dose: 144 - 400 mg",
+     "retrieved_at": "2026-12-26",
+     "section": "4.2. Posology and method of administration",
+     "source_text_excerpt": "4.2. Posology and method of administration: Adults and Elderly Single dose: 144-200 mg Dosage frequency: 1-2 times daily Daily dose: 144 - 400 mg",
+     "title": "European Union herbal monograph on Rhodiola rosea L., rhizoma et radix (EMA/HMPC/24177/2023)",
+     "type": "herbal_monograph",
+     "url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-rhodiola-rosea-l-rhizoma-et-radix-revision-1_en.pdf",
+     "verdict": "Respalda en gran parte standard 200-400 mg/dia (monografia: 144-400 mg/dia del extracto seco definido); therapeutic 400-600 mg/dia SUPERA la dosis diaria de la monografia. La estandarizacion 3% rosavinas/1% salidrosido no es la de esta monografia."
+    }
+   ],
+   "status": "source_checked_pending_human_review"
+  },
+  "vitc": {
+   "sources": [
+    {
+     "field": "standard_dose",
+     "org": "NIH Office of Dietary Supplements (ODS)",
+     "quote": "| Adults (men) | 90 mg |",
+     "retrieved_at": "2026-12-26",
+     "section": "How much vitamin C do I need?",
+     "source_text_excerpt": "How much vitamin C do I need?: | Adults (men) | 90 mg |",
+     "title": "Vitamin C - Consumer",
+     "type": "fact_sheet",
+     "url": "https://ods.od.nih.gov/factsheets/VitaminC-Consumer/",
+     "verdict": "Junto a Adults (women) 75 mg de la misma tabla, respalda standard 75-90 mg/dia (RDA)."
+    },
+    {
+     "field": "upper_limit",
+     "org": "NIH Office of Dietary Supplements (ODS)",
+     "quote": "| Adults | 2,000 mg |",
+     "retrieved_at": "2026-12-26",
+     "section": "Can vitamin C be harmful?",
+     "source_text_excerpt": "Can vitamin C be harmful?: | Adults | 2,000 mg |",
+     "title": "Vitamin C - Consumer",
+     "type": "upper_limit",
+     "url": "https://ods.od.nih.gov/factsheets/VitaminC-Consumer/",
+     "verdict": "Respalda UL 2000 mg/dia; therapeutic 500-1000 mg/dia esta por debajo del UL, pero esta fuente no respalda eficacia antioxidante de esa dosis."
+    }
+   ],
+   "status": "source_checked_pending_human_review"
+  },
+  "vitd": {
+   "sources": [
+    {
+     "field": "upper_limit",
+     "org": "NIH ODS / Food and Nutrition Board",
+     "quote": "The Tolerable Upper Intake Level for vitamin D ranges from 25 to 100 mcg (1,000–4,000 IU), depending on age.",
+     "retrieved_at": "2026-12-26",
+     "section": "Health Risks from Excessive Vitamin D",
+     "source_text_excerpt": "Health Risks from Excessive Vitamin D: The Tolerable Upper Intake Level for vitamin D ranges from 25 to 100 mcg (1,000–4,000 IU), depending on age. Table 4 lists 100 mcg (4,000 IU) for ages 19-50, 51-70 and >70 years.",
+     "title": "Vitamin D: Fact Sheet for Health Professionals",
+     "type": "upper_limit",
+     "url": "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/",
+     "verdict": "UL adulto 4000 UI respaldado; therapeutic 4000-10000 supera UL, revision humana."
+    }
+   ],
+   "status": "source_checked_pending_human_review"
+  },
+  "zinc": {
+   "sources": [
+    {
+     "field": "standard_dose",
+     "org": "NIH Office of Dietary Supplements (ODS)",
+     "quote": "| Adult males | 11 mg |",
+     "retrieved_at": "2026-12-26",
+     "section": "How much zinc do I need?",
+     "source_text_excerpt": "How much zinc do I need?: | Adult males | 11 mg |",
+     "title": "Zinc - Consumer",
+     "type": "fact_sheet",
+     "url": "https://ods.od.nih.gov/factsheets/zinc-Consumer/",
+     "verdict": "Junto a la fila Adult females 8 mg de la misma tabla, respalda standard 8-11 mg/dia."
+    },
+    {
+     "field": "upper_limit",
+     "org": "NIH Office of Dietary Supplements (ODS)",
+     "quote": "| Adults | 40 mg |",
+     "retrieved_at": "2026-12-26",
+     "section": "Can zinc be harmful?",
+     "source_text_excerpt": "Can zinc be harmful?: | Adults | 40 mg |",
+     "title": "Zinc - Consumer",
+     "type": "upper_limit",
+     "url": "https://ods.od.nih.gov/factsheets/zinc-Consumer/",
+     "verdict": "Respalda UL 40 mg/dia; therapeutic 25-40 mg/dia queda en/por debajo del UL solo si se cuenta el total de todas las fuentes, no solo el suplemento."
+    }
+   ],
+   "status": "source_checked_pending_human_review"
+  }
+ },
+ "note": "20 prioritarias draft: quote literal + section + retrieved_at + source_text_excerpt; reviewed solo con aprobacion humana.",
+ "version": "1.1"
+}

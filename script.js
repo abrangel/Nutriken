@@ -14,7 +14,7 @@ const VIEW_TITLES = {
 // Convierte **bold** → <strong>, \n\n → <p>, líneas "• item" → <ul><li>
 function renderMarkdown(text) {
   if (!text) return '';
-  text = String(text);
+  text = String(text).replaceAll('[DOSIS_CLINICA_REMOVIDA]', 'dosis en revisión');
   const paragraphs = text.split(/\n\n+/);
   const out = [];
   paragraphs.forEach(p => {
