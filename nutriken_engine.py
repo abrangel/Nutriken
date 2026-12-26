@@ -2324,9 +2324,14 @@ def _line_matches_drug(line_norm, terms):
     return False
 
 def _term_present_not_negated(line_norm, term, negations):
+    # La negación solo suprime el término inmediato de su misma cláusula
+    # (auditoría Claude 26 dic 2026): "no evidence of safety; avoid" es
+    # crítica, pero "no bleeding risk" no. Ventana corta (3 palabras) y
+    # corte en separadores de cláusula (; . : ,).
     for m in re.finditer(re.escape(term), line_norm):
         window = line_norm[max(0, m.start() - 40):m.start()]
-        prev_words = re.findall(r"[a-z]+", window)[-5:]
+        clause = re.split(r"[;.:,]", window)[-1]
+        prev_words = re.findall(r"[a-z]+", clause)[-3:]
         if any(w in negations for w in prev_words):
             continue
         return True
@@ -2347,6 +2352,8 @@ def analyze_interactions(herbs: list, drugs: list) -> dict:
     food_alerts = []
     seen_alerts = set()   # (hierba, fármaco canónico, línea) — nunca solo fármaco
     seen_foods = set()
+    covered_pairs = set()  # (hierba normalizada, fármaco) con al menos una línea
+    herb_names = []        # hierbas válidas, sin duplicados, en orden
 
     # Normalizar fármacos de entrada: alias/marca/ES -> canónico, sin duplicados.
     drug_entries = []
@@ -2379,6 +2386,8 @@ def analyze_interactions(herbs: list, drugs: list) -> dict:
     for herb in herbs or []:
         if not herb or "error" in herb: continue
         hname = herb.get("name","")
+        if hname and _normalize_name(hname) not in {_normalize_name(n) for n in herb_names}:
+            herb_names.append(hname)
         di_list = herb.get("drug_interactions",[]) or []
         fi_list = herb.get("food_interactions",[]) or []
 
@@ -2392,6 +2401,7 @@ def analyze_interactions(herbs: list, drugs: list) -> dict:
                 if alert_key in seen_alerts:
                     continue
                 seen_alerts.add(alert_key)
+                covered_pairs.add((_normalize_name(hname), entry["key"]))
                 evaluated.add(entry["key"])
                 tone, label = _interaction_severity(line)
                 line_lower = line.lower()
@@ -2457,8 +2467,18 @@ def analyze_interactions(herbs: list, drugs: list) -> dict:
     _rank = {"crit": 0, "warn": 1, "info": 2}
     drug_alerts.sort(key=lambda a: _rank.get(a["severity_tone"], 2))
     not_evaluated = [e["input"] for e in drug_entries if e["key"] not in evaluated]
+    # "Reconocido" no es "cubierto" (auditoría Claude 26 dic 2026): un
+    # fármaco reconocido sin ninguna línea para esa hierba se reporta como
+    # sin datos para este par, nunca como ausencia de interacción. Los
+    # fármacos desconocidos ya van en not_evaluated, no se duplican aquí.
+    no_data_pairs = [
+        {"herb": hname, "drug": e["input"], "status": "sin_datos_para_este_par"}
+        for hname in herb_names
+        for e in drug_entries
+        if e["canonical"] and (_normalize_name(hname), e["key"]) not in covered_pairs
+    ]
     return {"drug_alerts": drug_alerts, "food_alerts": food_alerts,
-            "not_evaluated": not_evaluated}
+            "not_evaluated": not_evaluated, "no_data_pairs": no_data_pairs}
 
 
 # ── FREE SEARCH — cualquier término ──────────────────────────────────────────
@@ -3393,6 +3413,7 @@ async def clinical_analysis(req: ClinicalQuery):
                 "drug_alerts": interactions["drug_alerts"],
                 "food_alerts": interactions["food_alerts"],
                 "not_evaluated": [x for x in interactions.get("not_evaluated", []) if str(x).lower() in {str(u).lower() for u in (req.drugs_used or [])}],
+                "no_data_pairs": [x for x in interactions.get("no_data_pairs", []) if str(x.get("drug","")).lower() in {str(u).lower() for u in (req.drugs_used or [])}],
                 "drugs_related": matched_data.get("drugs",[]),
                 "references": refs,
                 "msk_sources": [f"https://www.mskcc.org/cancer-care/integrative-medicine/herbs/{s}" for s in slugs[:6]],
@@ -3417,6 +3438,7 @@ async def clinical_analysis(req: ClinicalQuery):
                 "drug_alerts": interactions["drug_alerts"],
                 "food_alerts": interactions["food_alerts"],
                 "not_evaluated": [x for x in interactions.get("not_evaluated", []) if str(x).lower() in {str(u).lower() for u in (req.drugs_used or [])}],
+                "no_data_pairs": [x for x in interactions.get("no_data_pairs", []) if str(x.get("drug","")).lower() in {str(u).lower() for u in (req.drugs_used or [])}],
                 "drugs_related": all_drugs,
                 "references": free["references"],
                 "msk_sources": [f"https://www.mskcc.org/cancer-care/integrative-medicine/herbs/{s}" for s in free["related_slugs"][:6]],
